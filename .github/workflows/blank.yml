@@ -1,36 +1,89 @@
-# This is a basic workflow to help you get started with Actions
+name: Build Unsigned IPA
 
-name: CI
-
-# Controls when the workflow will run
 on:
-  # Triggers the workflow on push or pull request events but only for the "main" branch
-  push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
-
-  # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
-  # This workflow contains a single job called "build"
   build:
-    # The type of runner that the job will run on
-    runs-on: ubuntu-latest
-
-    # Steps represent a sequence of tasks that will be executed as part of the job
+    runs-on: macos-15
     steps:
-      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - uses: actions/checkout@v4
 
-      # Runs a single command using the runners shell
-      - name: Run a one-line script
-        run: echo Hello, world!
+      - name: 解压源码
+        run: tar xzf CarWithin-1.0.6-sai600-fix-source.tar.gz
 
-      # Runs a set of commands using the runners shell
-      - name: Run a multi-line script
+      # 修复：赛600控制通道0x104a0需回确认帧，否则媒体协商超时
+      - name: 应用赛600媒体协商修复
         run: |
-          echo Add other actions to build,
-          echo test, and deploy your project.
+          cat > /tmp/patch.b64 <<B64EOF
+          aW1wb3J0IGlvCnAgPSAiQ2FyV2l0aGluLTEuMC42LXNvdXJjZS9BcHAvUHhjQ29ubmVjdGlvbi5z
+          d2lmdCIKcyA9IGlvLm9wZW4ocCwgZW5jb2Rpbmc9InV0Zi04IikucmVhZCgpCm9sZCA9ICcgICAg
+          ICAgIGNhc2UgQ29tbWFuZC5oZWFydGJlYXQ6XG4gICAgICAgICAgICB0cnkgcmVwbHkoc29ja2V0
+          LCByZXF1ZXN0LmNvbW1hbmQsIHBheWxvYWQ6IERhdGEoKSlcbiAgICAgICAgZGVmYXVsdDpcbiAg
+          ICAgICAgICAgIGxvZyhTdHJpbmcoZm9ybWF0OiAiXFwoZGFzaGJvYXJkKSDmjqfliLbpgJrpgZPm
+          nKrlkb3lkI3lkb3ku6QgMHglMDh477yIJWQg5a2X6IqC77yJIixcbiAgICAgICAgICAgICAgICAg
+          ICAgICAgcmVxdWVzdC5jb21tYW5kLCByZXF1ZXN0LnBheWxvYWQuY291bnQpKVxuICAgICAgICB9
+          XG4gICAgfScKbmV3ID0gJyAgICAgICAgY2FzZSBDb21tYW5kLmhlYXJ0YmVhdDpcbiAgICAgICAg
+          ICAgIHRyeSByZXBseShzb2NrZXQsIHJlcXVlc3QuY29tbWFuZCwgcGF5bG9hZDogRGF0YSgpKVxu
+          ICAgICAgICBkZWZhdWx0OlxuICAgICAgICAgICAgLy8g6LWbNjAw77yISFlUWTc1LTEwMjfvvInn
+          rYkgRWFzeUNvbm4vUFhDIOS7quihqOS8muWcqOaOp+WItumAmumBk+S4i+WPkeaJqeWxlemAmuef
+          pVxuICAgICAgICAgICAgLy8g77yI5a6e5rWLIDB4MTA0YTAg6YeH6ZuG6YWN572u44CBMHgxMDQ1
+          MCDnqbrpgJrnn6XvvInvvIzpnIDlm54gY29tbWFuZCsxIOeahOS/neaMgSBpZGVudGlmaWVyXG4g
+          ICAgICAgICAgICAvLyDnqbrnoa7orqTluKfvvIzku6rooajmiY3kvJrnu6fnu60gMTA5MjEg5aqS
+          5L2T6YWN572u5LiOIDEwOTIwIOinhumikeWbnui/nuOAguatpOWJjeivpemAu+i+keWPquWcqFxu
+          ICAgICAgICAgICAgLy8g5p6B5qC46YCa6YGT5a6e546w77yMUFhDIOmAmumBk+WPquiusOaXpeW/
+          l+WvvOiHtOS7quihqOS4gOebtOetieWbnuW6lOOAgeWqkuS9k+WNj+WVhui2heaXtuOAglxuICAg
+          ICAgICAgICAgc3dpdGNoIHJlcXVlc3QuY29tbWFuZCB7XG4gICAgICAgICAgICBjYXNlIDB4MTAz
+          YjAsIDB4MTAzYTAsIDB4MTA0NzAsIDB4MTA0YTAsIDB4MTAwMjAsIDB4MTA0NTA6XG4gICAgICAg
+          ICAgICAgICAgbGV0IGFja25vd2xlZGdlbWVudCA9IHRyeSBUYWlsaW5nUHJvdG9jb2wuY29udHJv
+          bChyZXF1ZXN0LmNvbW1hbmQgKyAxLFxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+          ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgaWRlbnRpZmllcjogcmVxdWVzdC5pZGVu
+          dGlmaWVyLFxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+          ICAgICAgICAgICAgICAgICAgcGF5bG9hZDogRGF0YSgpKVxuICAgICAgICAgICAgICAgIHRyeSBz
+          b2NrZXQud3JpdGUoYWNrbm93bGVkZ2VtZW50KVxuICAgICAgICAgICAgICAgIGxvZyhTdHJpbmco
+          Zm9ybWF0OiAiXFwoZGFzaGJvYXJkKSDmjqfliLbpgJrpgZPmianlsZXpgJrnn6UgMHglMDh477yI
+          JWQg5a2X6IqC77yJ77yM5bey5Zue5aSNIDB4JTA4eCDmjqXmlLbnoa7orqQiLFxuICAgICAgICAg
+          ICAgICAgICAgICAgICAgICAgcmVxdWVzdC5jb21tYW5kLCByZXF1ZXN0LnBheWxvYWQuY291bnQs
+          IHJlcXVlc3QuY29tbWFuZCArIDEpKVxuICAgICAgICAgICAgZGVmYXVsdDpcbiAgICAgICAgICAg
+          ICAgICBsb2coU3RyaW5nKGZvcm1hdDogIlxcKGRhc2hib2FyZCkg5o6n5Yi26YCa6YGT5pyq5ZG9
+          5ZCN5ZG95LukIDB4JTA4eO+8iCVkIOWtl+iKgu+8iSIsXG4gICAgICAgICAgICAgICAgICAgICAg
+          ICAgICByZXF1ZXN0LmNvbW1hbmQsIHJlcXVlc3QucGF5bG9hZC5jb3VudCkpXG4gICAgICAgICAg
+          ICB9XG4gICAgICAgIH1cbiAgICB9Jwphc3NlcnQgcy5jb3VudChvbGQpID09IDEsICLooaXkuIHl
+          rprkvY3lpLHotKXvvJrmnKrmib7liLDllK/kuIDljLnphY0iCmlvLm9wZW4ocCwgInciLCBlbmNv
+          ZGluZz0idXRmLTgiKS53cml0ZShzLnJlcGxhY2Uob2xkLCBuZXcpKQpwcmludCgiT0s6IFBYQyDl
+          qpLkvZPljY/llYbkv67lpI3lt7LlupTnlKgiKQo=
+          B64EOF
+          base64 -D -i /tmp/patch.b64 -o /tmp/patch.py
+          python3 /tmp/patch.py
+          grep -n 控制通道扩展通知 CarWithin-1.0.6-source/App/PxcConnection.swift
+
+      # 修复：从官方IPA提取MFi认证身份，否则编译出的App无法启动CarPlay
+      - name: 提取MFi认证身份
+        run: |
+          curl -sL -o official.ipa https://github.com/xmz28/CarWithin/releases/download/v1.0.6/CarWithin-1.0.6-unsigned.ipa
+          mkdir extract &amp;&amp; cd extract &amp;&amp; unzip -q ../official.ipa &amp;&amp; cd ..
+          mkdir -p CarWithin-1.0.6-source/App/BundledIdentity
+          cp $(find extract -name certificate.p7b | head -1) CarWithin-1.0.6-source/App/BundledIdentity/ || true
+          cp $(find extract -name leaf.cer | head -1) CarWithin-1.0.6-source/App/BundledIdentity/ || true
+          cp $(find extract -name private.x963 | head -1) CarWithin-1.0.6-source/App/BundledIdentity/ || true
+          ls CarWithin-1.0.6-source/App/BundledIdentity/
+
+      - name: 生成工程
+        run: |
+          cd CarWithin-1.0.6-source
+          python3 Tools/generate_project.py
+
+      - name: 编译未签名 IPA
+        run: |
+          cd CarWithin-1.0.6-source
+          xcodebuild -project TDSCarKit.xcodeproj -scheme TDSCarKit -configuration Release -sdk iphoneos -destination generic/platform=iOS CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY= -derivedDataPath build
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/*.app Payload/
+          zip -qry ../CarWithin-sai600-unsigned.ipa Payload
+
+      - name: 上传 IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: CarWithin-unsigned-ipa
+          path: CarWithin-sai600-unsigned.ipa
+          retention-days: 30
