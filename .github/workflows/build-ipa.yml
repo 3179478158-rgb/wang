@@ -8,8 +8,28 @@ jobs:
     runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
+
       - name: 解压源码
         run: tar xzf CarWithin-1.0.6-sai600-fix-source.tar.gz
+
+      # 关键修复：从官方IPA提取MFi认证身份，否则编译出的App无法启动CarPlay
+      - name: 提取MFi认证身份
+        run: |
+          curl -sL -o official.ipa "https://github.com/xmz28/CarWithin/releases/download/v1.0.6/CarWithin-1.0.6-unsigned.ipa"
+          mkdir extract && cd extract && unzip -q ../official.ipa && cd ..
+          mkdir -p CarWithin-1.0.6-source/App/BundledIdentity
+          for f in certificate.p7b leaf.cer private.x963; do
+            SRC=$(find extract -name "$f" | head -1)
+            if [ -n "$SRC" ]; then cp "$SRC" CarWithin-1.0.6-source/App/BundledIdentity/; echo "已打包 $f"; else echo "警告: 未找到 $f"; fi
+          done
+          ls CarWithin-1.0.6-source/App/BundledIdentity/
+
+      # 重新生成工程，把认证身份加入编译资源
+      - name: 生成工程
+        run: |
+          cd CarWithin-1.0.6-source
+          python3 Tools/generate_project.py
+
       - name: 编译未签名 IPA
         run: |
           cd CarWithin-1.0.6-source
@@ -24,6 +44,7 @@ jobs:
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/*.app Payload/
           zip -qry ../CarWithin-sai600-unsigned.ipa Payload
+
       - name: 上传 IPA
         uses: actions/upload-artifact@v4
         with:
