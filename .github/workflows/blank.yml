@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: 解压源码
-        run: tar xzf CarWithin-1.0.6-sai600-final-source.tar.gz
+        run: tar xzf .github/workflows/CarWithin-1.0.6-sai600-final-source.tar.gz
 
       - name: 提取MFi认证身份
         run: |
