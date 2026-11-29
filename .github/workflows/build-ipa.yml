@@ -12,10 +12,10 @@ jobs:
       - name: 解压源码
         run: tar xzf CarWithin-1.0.6-sai600-fix-source.tar.gz
 
-      # 关键修复：赛600控制通道0x104a0/0x10450需回确认帧，否则媒体协商超时
+      # 关键修复：赛600控制通道0x104a0需回确认帧，否则媒体协商超时
       - name: 应用赛600媒体协商修复
         run: |
-          cat > /tmp/patch.b64 <<'B64EOF'
+          cat > /tmp/patch.b64 <<B64EOF
           aW1wb3J0IGlvCnAgPSAiQ2FyV2l0aGluLTEuMC42LXNvdXJjZS9BcHAvUHhjQ29ubmVjdGlvbi5z
           d2lmdCIKcyA9IGlvLm9wZW4ocCwgZW5jb2Rpbmc9InV0Zi04IikucmVhZCgpCm9sZCA9ICcgICAg
           ICAgIGNhc2UgQ29tbWFuZC5oZWFydGJlYXQ6XG4gICAgICAgICAgICB0cnkgcmVwbHkoc29ja2V0
@@ -53,20 +53,19 @@ jobs:
           ZGluZz0idXRmLTgiKS53cml0ZShzLnJlcGxhY2Uob2xkLCBuZXcpKQpwcmludCgiT0s6IFBYQyDl
           qpLkvZPljY/llYbkv67lpI3lt7LlupTnlKgiKQo=
           B64EOF
-          tr -d '\n' < /tmp/patch.b64 | base64 -d > /tmp/patch.py
+          base64 -d /tmp/patch.b64 > /tmp/patch.py
           python3 /tmp/patch.py
-          grep -n "控制通道扩展通知" CarWithin-1.0.6-source/App/PxcConnection.swift
+          grep -n 控制通道扩展通知 CarWithin-1.0.6-source/App/PxcConnection.swift
 
       # 关键修复：从官方IPA提取MFi认证身份，否则编译出的App无法启动CarPlay
       - name: 提取MFi认证身份
         run: |
-          curl -sL -o official.ipa "https://github.com/xmz28/CarWithin/releases/download/v1.0.6/CarWithin-1.0.6-unsigned.ipa"
+          curl -sL -o official.ipa https://github.com/xmz28/CarWithin/releases/download/v1.0.6/CarWithin-1.0.6-unsigned.ipa
           mkdir extract &amp;&amp; cd extract &amp;&amp; unzip -q ../official.ipa &amp;&amp; cd ..
           mkdir -p CarWithin-1.0.6-source/App/BundledIdentity
-          for f in certificate.p7b leaf.cer private.x963; do
-            SRC=$(find extract -name "$f" | head -1)
-            if [ -n "$SRC" ]; then cp "$SRC" CarWithin-1.0.6-source/App/BundledIdentity/; echo "已打包 $f"; else echo "警告: 未找到 $f"; fi
-          done
+          cp $(find extract -name certificate.p7b | head -1) CarWithin-1.0.6-source/App/BundledIdentity/ || true
+          cp $(find extract -name leaf.cer | head -1) CarWithin-1.0.6-source/App/BundledIdentity/ || true
+          cp $(find extract -name private.x963 | head -1) CarWithin-1.0.6-source/App/BundledIdentity/ || true
           ls CarWithin-1.0.6-source/App/BundledIdentity/
 
       # 重新生成工程，把认证身份加入编译资源
@@ -78,14 +77,7 @@ jobs:
       - name: 编译未签名 IPA
         run: |
           cd CarWithin-1.0.6-source
-          xcodebuild -project TDSCarKit.xcodeproj \
-            -scheme TDSCarKit \
-            -configuration Release \
-            -sdk iphoneos \
-            -destination 'generic/platform=iOS' \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGN_IDENTITY="" \
-            -derivedDataPath build
+          xcodebuild -project TDSCarKit.xcodeproj -scheme TDSCarKit -configuration Release -sdk iphoneos -destination generic/platform=iOS CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY= -derivedDataPath build
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/*.app Payload/
           zip -qry ../CarWithin-sai600-unsigned.ipa Payload
